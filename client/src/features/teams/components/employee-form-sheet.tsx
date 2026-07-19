@@ -40,7 +40,11 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { formatModelSize, useProviderModels } from "@/features/providers/api";
+import {
+  formatModelSize,
+  useProviderModels,
+  useProviders,
+} from "@/features/providers/api";
 import { useCreateEmployee, useUpdateEmployee } from "../api";
 
 /**
@@ -334,9 +338,18 @@ export function EmployeeFormSheet({
   );
 }
 
+const MODEL_PLACEHOLDERS: Record<EmployeeFormValues["provider"], string> = {
+  ollama: "e.g. llama3.1",
+  openai: "e.g. gpt-4o",
+  anthropic: "e.g. claude-sonnet-4-5",
+  google: "e.g. gemini-2.5-flash",
+  openrouter: "e.g. anthropic/claude-sonnet-4.5",
+  deepseek: "e.g. deepseek-chat",
+};
+
 /**
- * Model picker: shows a select of detected models for providers that support
- * listing (currently Ollama); falls back to a free-text input otherwise.
+ * Model picker: a select of detected models when the provider is configured
+ * and reachable; falls back to a free-text input otherwise.
  */
 function ModelField({
   provider,
@@ -347,14 +360,16 @@ function ModelField({
   value: string;
   onChange: (model: string) => void;
 }) {
-  const isOllama = provider === "ollama";
-  const models = useProviderModels("ollama", { enabled: isOllama });
+  const providers = useProviders();
+  const available =
+    providers.data?.find((p) => p.id === provider)?.available ?? false;
+  const models = useProviderModels(provider, { enabled: available });
 
-  if (isOllama && models.data && models.data.length > 0) {
+  if (available && models.data && models.data.length > 0) {
     // Keep a previously assigned model selectable even if it was removed.
     const options = models.data.some((m) => m.id === value) || !value
       ? models.data
-      : [{ id: value, name: value, provider: "ollama" as const }, ...models.data];
+      : [{ id: value, name: value, provider }, ...models.data];
 
     return (
       <Select value={value || undefined} onValueChange={onChange}>
@@ -366,7 +381,7 @@ function ModelField({
         <SelectContent>
           {options.map((model) => (
             <SelectItem key={model.id} value={model.id}>
-              <span className="font-mono text-sm">{model.name}</span>
+              <span className="font-mono text-sm">{model.id}</span>
               {formatModelSize(model.sizeBytes) && (
                 <span className="text-xs text-muted-foreground">
                   {formatModelSize(model.sizeBytes)}
@@ -383,14 +398,16 @@ function ModelField({
     <>
       <FormControl>
         <Input
-          placeholder={isOllama ? "e.g. llama3.1" : "e.g. gpt-4o"}
+          placeholder={MODEL_PLACEHOLDERS[provider]}
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />
       </FormControl>
-      {isOllama && !models.isPending && (
+      {!available && providers.data && (
         <FormDescription>
-          Ollama isn't reachable — type a model name or check Settings.
+          {provider === "ollama"
+            ? "Ollama isn't reachable — type a model name or check Settings."
+            : "No API key configured — add one in Settings to list models."}
         </FormDescription>
       )}
     </>

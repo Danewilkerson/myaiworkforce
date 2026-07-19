@@ -3,13 +3,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
   Check,
-  Cloud,
-  HardDrive,
+  KeyRound,
   Loader2,
   RefreshCw,
+  Trash2,
   XCircle,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+import type { ProviderInfo } from "@workforce/shared";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ import {
   useProviderModels,
   useProviders,
   useSettings,
+  useUpdateProviderKey,
   useUpdateSettings,
 } from "@/features/providers/api";
 
@@ -47,7 +49,7 @@ function SettingsPage() {
       />
       <div className="flex max-w-3xl flex-col gap-6 p-6">
         <OllamaCard />
-        <ProvidersOverviewCard />
+        <CloudProvidersCard />
       </div>
     </div>
   );
@@ -242,50 +244,133 @@ function EmptyModelsMessage({ title, body }: { title: string; body: React.ReactN
   );
 }
 
-function ProvidersOverviewCard() {
+function CloudProvidersCard() {
   const { data: providers, isPending } = useProviders();
+  const cloudProviders = providers?.filter((p) => !p.local) ?? [];
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>AI providers</CardTitle>
+        <CardTitle>Cloud providers</CardTitle>
         <CardDescription>
-          Combine local and cloud models in the same team. Cloud providers
-          arrive in Phase 6.
+          Add API keys to mix cloud models into your teams. Keys are encrypted
+          and stored only on this machine.
         </CardDescription>
       </CardHeader>
       <CardContent>
         {isPending ? (
-          <Skeleton className="h-40" />
+          <Skeleton className="h-64" />
         ) : (
-          <ul className="divide-y rounded-lg border">
-            {providers?.map((provider) => (
-              <li key={provider.id} className="flex items-center gap-3 px-3 py-2.5">
-                {provider.local ? (
-                  <HardDrive className="size-4 text-muted-foreground" />
-                ) : (
-                  <Cloud className="size-4 text-muted-foreground" />
-                )}
-                <span className="text-sm font-medium">{provider.label}</span>
-                <span className="ml-auto">
-                  {provider.available ? (
-                    <Badge
-                      variant="outline"
-                      className="border-emerald-500/40 text-emerald-600 dark:text-emerald-400"
-                    >
-                      Available
-                    </Badge>
-                  ) : (
-                    <Badge variant="secondary" className="text-muted-foreground">
-                      Coming soon
-                    </Badge>
-                  )}
-                </span>
-              </li>
+          <div className="divide-y">
+            {cloudProviders.map((provider) => (
+              <CloudProviderRow key={provider.id} provider={provider} />
             ))}
-          </ul>
+          </div>
         )}
       </CardContent>
     </Card>
+  );
+}
+
+function CloudProviderRow({ provider }: { provider: ProviderInfo }) {
+  const updateKey = useUpdateProviderKey();
+  const health = useProviderHealth(provider.id, { enabled: provider.configured });
+  const [draft, setDraft] = useState("");
+  const [editing, setEditing] = useState(false);
+
+  const save = async () => {
+    const apiKey = draft.trim();
+    if (!apiKey) return;
+    try {
+      await updateKey.mutateAsync({ provider: provider.id, apiKey });
+      setDraft("");
+      setEditing(false);
+      toast.success(`${provider.label} API key saved`);
+    } catch {
+      // Handled by the global mutation error toast.
+    }
+  };
+
+  const remove = async () => {
+    try {
+      await updateKey.mutateAsync({ provider: provider.id, apiKey: "" });
+      toast.success(`${provider.label} API key removed`);
+    } catch {
+      // Handled by the global mutation error toast.
+    }
+  };
+
+  const showInput = editing || !provider.configured;
+
+  return (
+    <div className="space-y-2 py-4 first:pt-0 last:pb-0">
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-medium">{provider.label}</span>
+        {provider.configured ? (
+          <ConnectionBadge
+            pending={health.isPending}
+            ok={health.data?.ok === true}
+            message={health.data?.message}
+          />
+        ) : (
+          <Badge variant="secondary" className="font-normal text-muted-foreground">
+            No API key
+          </Badge>
+        )}
+        {provider.configured && !editing && (
+          <span className="ml-auto flex items-center gap-1">
+            <span className="mr-1 font-mono text-xs text-muted-foreground">
+              {provider.keyHint}
+            </span>
+            <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
+              <KeyRound className="size-3.5" />
+              Replace
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-destructive hover:text-destructive"
+              onClick={() => void remove()}
+              disabled={updateKey.isPending}
+            >
+              <Trash2 className="size-3.5" />
+            </Button>
+          </span>
+        )}
+      </div>
+
+      {showInput && (
+        <div className="flex gap-2">
+          <Input
+            type="password"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") void save();
+            }}
+            placeholder={`${provider.label} API key`}
+            className="font-mono text-sm"
+            autoComplete="off"
+          />
+          <Button
+            onClick={() => void save()}
+            disabled={!draft.trim() || updateKey.isPending}
+          >
+            {updateKey.isPending ? <Loader2 className="size-4 animate-spin" /> : "Save"}
+          </Button>
+          {editing && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setEditing(false);
+                setDraft("");
+              }}
+            >
+              Cancel
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

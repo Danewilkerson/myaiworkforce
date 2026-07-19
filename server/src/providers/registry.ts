@@ -7,16 +7,28 @@ import {
   type ProviderInfo,
 } from "@workforce/shared";
 import { AppError } from "../lib/errors.js";
+import { getApiKeyHint, hasApiKey } from "../services/api-key-service.js";
+import { AnthropicProvider } from "./anthropic.js";
+import { GoogleProvider } from "./google.js";
 import { OllamaProvider } from "./ollama.js";
+import {
+  DeepSeekProvider,
+  OpenAiProvider,
+  OpenRouterProvider,
+} from "./openai-compatible.js";
 import type { ProviderAdapter } from "./types.js";
 
-/**
- * Central registry of provider adapters. Cloud providers are added here in
- * Phase 6; anything not registered is reported as unavailable.
- */
-const adapters = new Map<AiProvider, ProviderAdapter>([
-  ["ollama", new OllamaProvider()],
-]);
+/** Central registry of provider adapters. */
+const adapters = new Map<AiProvider, ProviderAdapter>(
+  [
+    new OllamaProvider(),
+    new OpenAiProvider(),
+    new AnthropicProvider(),
+    new GoogleProvider(),
+    new OpenRouterProvider(),
+    new DeepSeekProvider(),
+  ].map((adapter) => [adapter.id, adapter]),
+);
 
 export function getProvider(id: string): ProviderAdapter {
   const provider = aiProviderSchema.safeParse(id);
@@ -35,10 +47,16 @@ export function getProvider(id: string): ProviderAdapter {
 }
 
 export function listProviders(): ProviderInfo[] {
-  return AI_PROVIDERS.map((id) => ({
-    id,
-    label: AI_PROVIDER_LABELS[id],
-    local: LOCAL_PROVIDERS.includes(id),
-    available: adapters.has(id),
-  }));
+  return AI_PROVIDERS.map((id) => {
+    const local = LOCAL_PROVIDERS.includes(id);
+    const configured = local || hasApiKey(id);
+    return {
+      id,
+      label: AI_PROVIDER_LABELS[id],
+      local,
+      configured,
+      available: adapters.has(id) && configured,
+      keyHint: local ? undefined : getApiKeyHint(id),
+    };
+  });
 }

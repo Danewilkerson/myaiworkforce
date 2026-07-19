@@ -5,11 +5,8 @@ node_modules/
 dist/
 build/
 
-# Local data
-data/*.db
-data/*.db-journal
-data/*.db-wal
-data/*.db-shm
+# Local data (never commit the database or the API-key encryption secret)
+data/
 
 # Environment
 .env

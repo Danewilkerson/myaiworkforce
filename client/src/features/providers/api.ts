@@ -41,6 +41,19 @@ export function useProviderModels(id: AiProvider, options?: { enabled?: boolean 
   });
 }
 
+export function useUpdateProviderKey() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ provider, apiKey }: { provider: AiProvider; apiKey: string }) =>
+      api.put<ProviderInfo>(`/providers/${provider}/key`, { apiKey }),
+    onSuccess: (_info, { provider }) => {
+      void queryClient.invalidateQueries({ queryKey: providerKeys.all });
+      void queryClient.invalidateQueries({ queryKey: providerKeys.health(provider) });
+      void queryClient.invalidateQueries({ queryKey: providerKeys.models(provider) });
+    },
+  });
+}
+
 export function useSettings() {
   return useQuery({
     queryKey: providerKeys.settings,
