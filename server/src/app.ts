@@ -10,6 +10,7 @@ import { statsRouter } from "./routes/stats.js";
 import { providersRouter } from "./routes/providers.js";
 import { projectsRouter } from "./routes/projects.js";
 import { tasksRouter } from "./routes/tasks.js";
+import { runsRouter } from "./routes/runs.js";
 import { settingsRouter } from "./routes/settings.js";
 
 export function createApp(): express.Express {
@@ -26,6 +27,7 @@ export function createApp(): express.Express {
   app.use("/api/providers", providersRouter);
   app.use("/api/projects", projectsRouter);
   app.use("/api/tasks", tasksRouter);
+  app.use("/api/tasks", runsRouter);
   app.use("/api/settings", settingsRouter);
 
   app.use(notFoundHandler);

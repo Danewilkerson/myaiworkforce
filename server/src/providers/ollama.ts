@@ -111,6 +111,11 @@ export class OllamaProvider implements ProviderAdapter {
   ): AsyncIterable<string> {
     const baseUrl = getSettings().ollamaBaseUrl.replace(/\/$/, "");
     const controller = new AbortController();
+    if (options.signal) {
+      const external = options.signal;
+      if (external.aborted) controller.abort();
+      else external.addEventListener("abort", () => controller.abort(), { once: true });
+    }
     let idle = false;
     let idleTimer: NodeJS.Timeout | undefined;
     const resetIdleTimer = () => {

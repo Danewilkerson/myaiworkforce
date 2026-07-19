@@ -8,6 +8,8 @@ export interface ChatMessage {
 export interface ChatOptions {
   model: string;
   temperature?: number;
+  /** Abort in-flight generation (e.g. when a run is cancelled). */
+  signal?: AbortSignal;
 }
 
 /**
