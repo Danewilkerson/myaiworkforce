@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { MessageMarkdown } from "@/components/message-markdown";
 import { cn } from "@/lib/utils";
 import { useTaskMessages, useUpdateTask } from "../api";
 import { useTaskRun, type ActiveStep } from "../use-task-run";
@@ -197,8 +198,8 @@ function StreamingBubble({ step, text }: { step: ActiveStep | null; text: string
           <Loader2 className="size-3 animate-spin" />
         </p>
         {text && (
-          <div className="inline-block whitespace-pre-wrap rounded-lg bg-muted px-3 py-2 text-left text-sm">
-            {text}
+          <div className="inline-block rounded-lg bg-muted px-3 py-2 text-left text-sm">
+            <MessageMarkdown content={text} />
           </div>
         )}
       </div>
@@ -243,11 +244,13 @@ function MessageBubble({ message }: { message: MessageWithEmployee }) {
         </p>
         <div
           className={cn(
-            "inline-block whitespace-pre-wrap rounded-lg px-3 py-2 text-left text-sm",
-            isUser ? "bg-primary text-primary-foreground" : "bg-muted",
+            "inline-block rounded-lg px-3 py-2 text-left text-sm",
+            isUser
+              ? "whitespace-pre-wrap bg-primary text-primary-foreground"
+              : "bg-muted",
           )}
         >
-          {message.content}
+          {isUser ? message.content : <MessageMarkdown content={message.content} />}
         </div>
       </div>
     </div>

@@ -122,6 +122,9 @@ export async function runTask(
   } catch (error) {
     if (controller.signal.aborted) {
       const finished = runService.finishRun(run.id, "cancelled", "Cancelled by user");
+      // Restore the pre-run status so the task isn't stranded "in progress"
+      // with nothing actually running.
+      setTaskStatus(taskId, task.status, null, emit);
       emit({ type: "done", run: finished });
       return;
     }

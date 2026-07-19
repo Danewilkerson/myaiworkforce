@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RunEvent } from "@workforce/shared";
 import { makeEmployee, makeProject, makeTask, makeTeam } from "../test/factories.js";
 import * as taskService from "../services/task-service.js";
-import { runTask } from "./orchestrator.js";
+import { cancelRun, runTask } from "./orchestrator.js";
 
 const streamMock = vi.fn();
 
@@ -103,6 +103,31 @@ describe("runTask", () => {
     expect(error.type).toBe("error");
     expect(error.type === "error" && error.message).toContain("model exploded");
     expect(taskService.getTask(task.id).status).toBe("failed");
+  });
+
+  it("restores the pre-run task status when a run is cancelled", async () => {
+    const team = makeTeam();
+    makeEmployee(team.id, { role: "Developer" });
+    const project = makeProject(team.id);
+    const task = makeTask(project.id);
+    expect(task.status).toBe("pending");
+
+    streamMock.mockImplementation(async function* (
+      _chat: unknown,
+      options: { signal: AbortSignal },
+    ) {
+      yield "first ";
+      cancelRun(task.id);
+      if (options.signal.aborted) throw new Error("aborted");
+      yield "never";
+    });
+
+    const { events, emit } = collect();
+    await runTask(task.id, undefined, emit);
+
+    const done = events.at(-1)!;
+    expect(done.type === "done" && done.run.status).toBe("cancelled");
+    expect(taskService.getTask(task.id).status).toBe("pending");
   });
 
   it("rejects a team with no usable employees", async () => {
