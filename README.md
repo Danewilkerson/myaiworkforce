@@ -16,7 +16,7 @@ Local-first by design: everything runs on your machine with SQLite and Ollama. O
 
 ## Quick start
 
-Requirements: Node.js 20+ (22 recommended) and [Ollama](https://ollama.com) for local models.
+Requirements: Node.js 22 (or 20.19+ — Node 21 will not work) and [Ollama](https://ollama.com) for local models.
 
 ```bash
 # 1. Install and pull a local model
