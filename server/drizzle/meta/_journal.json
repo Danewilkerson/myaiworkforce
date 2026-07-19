@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1784495039301,
+      "tag": "0000_confused_diamondback",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1784496282491,
+      "tag": "0001_shallow_cassandra_nova",
+      "breakpoints": true
+    }
+  ]
+}
