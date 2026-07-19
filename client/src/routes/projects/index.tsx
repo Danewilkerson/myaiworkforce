@@ -40,6 +40,7 @@ import {
 import { useTeams } from "@/features/teams/api";
 
 export const Route = createFileRoute("/projects/")({
+  head: () => ({ meta: [{ title: "Projects · AI Workforce Builder" }] }),
   component: ProjectsPage,
 });
 

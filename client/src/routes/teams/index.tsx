@@ -25,6 +25,7 @@ import { TeamFormDialog } from "@/features/teams/components/team-form-dialog";
 import { useDeleteTeam, useTeams } from "@/features/teams/api";
 
 export const Route = createFileRoute("/teams/")({
+  head: () => ({ meta: [{ title: "Teams · AI Workforce Builder" }] }),
   component: TeamsPage,
 });
 

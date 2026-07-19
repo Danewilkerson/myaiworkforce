@@ -37,6 +37,7 @@ import {
 } from "@/features/providers/api";
 
 export const Route = createFileRoute("/settings")({
+  head: () => ({ meta: [{ title: "Settings · AI Workforce Builder" }] }),
   component: SettingsPage,
 });
 

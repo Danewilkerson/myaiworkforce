@@ -17,6 +17,7 @@ import {
 } from "@/features/teams/api";
 
 export const Route = createFileRoute("/teams/$teamId")({
+  head: () => ({ meta: [{ title: "Team · AI Workforce Builder" }] }),
   component: TeamDetailPage,
 });
 

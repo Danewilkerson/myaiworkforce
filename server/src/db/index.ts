@@ -8,6 +8,14 @@ import { config } from "../config.js";
 import { logger } from "../lib/logger.js";
 import * as schema from "./schema.js";
 
+// Safety net: tests must never touch the real database. The test setup file
+// points DATABASE_PATH at :memory: before this module loads.
+if (process.env.VITEST && config.databasePath !== ":memory:") {
+  throw new Error(
+    "Refusing to open a real database inside tests — is the vitest setup file configured?",
+  );
+}
+
 fs.mkdirSync(config.dataDir, { recursive: true });
 
 const sqlite = new Database(config.databasePath);

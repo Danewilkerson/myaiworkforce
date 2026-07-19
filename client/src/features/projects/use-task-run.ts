@@ -26,7 +26,7 @@ interface RunState {
 
 const IDLE: RunState = { isRunning: false, step: null, streamText: "" };
 
-async function* readRunEvents(res: Response): AsyncGenerator<RunEvent> {
+export async function* readRunEvents(res: Response): AsyncGenerator<RunEvent> {
   if (!res.headers.get("content-type")?.includes("text/event-stream")) {
     const body = (await res.json()) as ApiResponse<never>;
     if (!body.ok) {

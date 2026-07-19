@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** Repo-root /data directory keeps the SQLite file out of the source tree. */
-const dataDir = path.resolve(dirname, "../../data");
+const dataDir = process.env.DATA_DIR ?? path.resolve(dirname, "../../data");
 
 export const config = {
   port: Number(process.env.PORT ?? 3001),

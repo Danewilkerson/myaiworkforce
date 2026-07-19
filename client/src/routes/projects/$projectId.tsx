@@ -42,6 +42,7 @@ import {
 } from "@/features/projects/components/task-status";
 
 export const Route = createFileRoute("/projects/$projectId")({
+  head: () => ({ meta: [{ title: "Project · AI Workforce Builder" }] }),
   component: ProjectDetailPage,
 });
 

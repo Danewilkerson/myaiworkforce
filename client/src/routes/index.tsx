@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/card";
 
 export const Route = createFileRoute("/")({
+  head: () => ({ meta: [{ title: "Dashboard · AI Workforce Builder" }] }),
   component: DashboardPage,
 });
 
