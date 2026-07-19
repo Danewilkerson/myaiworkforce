@@ -1,6 +1,14 @@
-import { CheckCircle2, Circle, Loader2, XCircle, type LucideIcon } from "lucide-react";
+import {
+  CheckCircle2,
+  Circle,
+  CircleDot,
+  XCircle,
+  type LucideIcon,
+} from "lucide-react";
 import type { TaskStatus } from "@workforce/shared";
 
+// Status icons are static labels — spinners are reserved for actual live
+// activity (the streaming run view has its own).
 export const TASK_STATUS_META: Record<
   TaskStatus,
   { label: string; icon: LucideIcon; className: string }
@@ -12,7 +20,7 @@ export const TASK_STATUS_META: Record<
   },
   in_progress: {
     label: "In progress",
-    icon: Loader2,
+    icon: CircleDot,
     className: "text-blue-600 dark:text-blue-400",
   },
   completed: {
@@ -29,9 +37,5 @@ export const TASK_STATUS_META: Record<
 
 export function TaskStatusIcon({ status }: { status: TaskStatus }) {
   const meta = TASK_STATUS_META[status];
-  return (
-    <meta.icon
-      className={`size-4 shrink-0 ${meta.className} ${status === "in_progress" ? "animate-spin" : ""}`}
-    />
-  );
+  return <meta.icon className={`size-4 shrink-0 ${meta.className}`} />;
 }
