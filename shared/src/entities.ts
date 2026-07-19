@@ -142,12 +142,23 @@ export type CreateTaskInput = z.infer<typeof createTaskSchema>;
 export const updateTaskSchema = z.object(taskFields).partial();
 export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;
 
-export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
-  pending: "Pending",
-  in_progress: "In progress",
-  completed: "Completed",
-  failed: "Failed",
-};
+// ---------------------------------------------------------------------------
+// Task runs — one row per orchestration run of a task
+// ---------------------------------------------------------------------------
+
+export const RUN_STATUSES = ["running", "completed", "failed", "cancelled"] as const;
+export const runStatusSchema = z.enum(RUN_STATUSES);
+export type RunStatus = z.infer<typeof runStatusSchema>;
+
+export const taskRunSchema = z.object({
+  id: z.string(),
+  taskId: z.string(),
+  status: runStatusSchema,
+  error: z.string().nullable(),
+  startedAt: z.string(),
+  finishedAt: z.string().nullable(),
+});
+export type TaskRun = z.infer<typeof taskRunSchema>;
 
 // ---------------------------------------------------------------------------
 // Conversation messages
@@ -157,12 +168,27 @@ export const MESSAGE_ROLES = ["system", "user", "assistant"] as const;
 export const messageRoleSchema = z.enum(MESSAGE_ROLES);
 export type MessageRole = z.infer<typeof messageRoleSchema>;
 
+/** Generation details recorded alongside assistant messages. */
+export const messageMetadataSchema = z.object({
+  provider: z.string().optional(),
+  model: z.string().optional(),
+  durationMs: z.number().optional(),
+  promptTokens: z.number().optional(),
+  completionTokens: z.number().optional(),
+});
+export type MessageMetadata = z.infer<typeof messageMetadataSchema>;
+
 export const messageSchema = z.object({
   id: z.string(),
   taskId: z.string(),
+  /** The orchestration run this message belongs to (null for manual notes). */
+  runId: z.string().nullable(),
   employeeId: z.string().nullable(),
   role: messageRoleSchema,
   content: z.string(),
+  /** Monotonic position within the task's conversation; stable ordering. */
+  sequence: z.number().int(),
+  metadata: messageMetadataSchema.nullable(),
   createdAt: z.string(),
 });
 export type Message = z.infer<typeof messageSchema>;
@@ -170,6 +196,8 @@ export type Message = z.infer<typeof messageSchema>;
 // ---------------------------------------------------------------------------
 // Enriched read models returned by list endpoints
 // ---------------------------------------------------------------------------
+
+export type TeamWithCount = Team & { employeeCount: number };
 
 export type ProjectWithMeta = Project & {
   teamName: string;

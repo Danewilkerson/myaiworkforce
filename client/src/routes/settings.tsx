@@ -71,8 +71,8 @@ function OllamaCard() {
     try {
       await updateSettings.mutateAsync({ ollamaBaseUrl: url.trim() });
       toast.success("Ollama URL saved");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to save");
+    } catch {
+      // Handled by the global mutation error toast.
     }
   };
 

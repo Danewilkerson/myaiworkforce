@@ -1,16 +1,11 @@
 import { Router } from "express";
 import { count } from "drizzle-orm";
+import type { WorkforceStats } from "@workforce/shared";
 import { db } from "../db/index.js";
 import { employees, projects, teams } from "../db/schema.js";
 import { sendData } from "../lib/api.js";
 
 export const statsRouter = Router();
-
-export interface WorkforceStats {
-  teams: number;
-  employees: number;
-  projects: number;
-}
 
 statsRouter.get("/", (_req, res) => {
   const stats: WorkforceStats = {

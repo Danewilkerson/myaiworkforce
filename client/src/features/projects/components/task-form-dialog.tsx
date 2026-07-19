@@ -94,8 +94,8 @@ export function TaskFormDialog({
         toast.success("Task created");
       }
       onOpenChange(false);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Something went wrong");
+    } catch {
+      // Handled by the global mutation error toast.
     }
   });
 

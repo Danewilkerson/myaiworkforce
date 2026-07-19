@@ -15,6 +15,13 @@
       "when": 1784496282491,
       "tag": "0001_shallow_cassandra_nova",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1784497743260,
+      "tag": "0002_needy_caretaker",
+      "breakpoints": true
     }
   ]
 }

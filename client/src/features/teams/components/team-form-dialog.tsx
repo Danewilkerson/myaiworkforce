@@ -69,8 +69,8 @@ export function TeamFormDialog({
         toast.success("Team created");
       }
       onOpenChange(false);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Something went wrong");
+    } catch {
+      // Handled by the global mutation error toast.
     }
   });
 

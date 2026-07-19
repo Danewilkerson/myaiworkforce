@@ -86,13 +86,16 @@ export function deleteTask(id: string): void {
 
 export function listMessagesByTask(taskId: string): MessageWithEmployee[] {
   getTask(taskId);
-  return db
+  const rows = db
     .select({
       id: messages.id,
       taskId: messages.taskId,
+      runId: messages.runId,
       employeeId: messages.employeeId,
       role: messages.role,
       content: messages.content,
+      sequence: messages.sequence,
+      metadata: messages.metadata,
       createdAt: messages.createdAt,
       employeeName: employees.name,
       employeeRole: employees.role,
@@ -100,6 +103,7 @@ export function listMessagesByTask(taskId: string): MessageWithEmployee[] {
     .from(messages)
     .leftJoin(employees, eq(employees.id, messages.employeeId))
     .where(eq(messages.taskId, taskId))
-    .orderBy(messages.createdAt)
+    .orderBy(messages.sequence, messages.createdAt)
     .all();
+  return rows.map((row) => ({ ...row, metadata: row.metadata ?? null }));
 }

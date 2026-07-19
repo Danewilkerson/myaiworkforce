@@ -125,8 +125,8 @@ export function EmployeeFormSheet({
         toast.success(`${values.name} joined the team`);
       }
       onOpenChange(false);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Something went wrong");
+    } catch {
+      // Handled by the global mutation error toast.
     }
   });
 

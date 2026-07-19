@@ -46,10 +46,8 @@ function TeamDetailPage() {
     try {
       await deleteEmployee.mutateAsync(deletingEmployee.id);
       toast.success(`${deletingEmployee.name} removed from the team`);
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Failed to delete employee",
-      );
+    } catch {
+      // Handled by the global mutation error toast.
     } finally {
       setDeletingEmployee(undefined);
     }

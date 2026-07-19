@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, Bot, FolderKanban, Users } from "lucide-react";
+import type { HealthStatus, WorkforceStats } from "@workforce/shared";
 import { api } from "@/lib/api-client";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -15,17 +16,6 @@ import {
 export const Route = createFileRoute("/")({
   component: DashboardPage,
 });
-
-interface HealthStatus {
-  status: "ok";
-  timestamp: string;
-}
-
-interface WorkforceStats {
-  teams: number;
-  employees: number;
-  projects: number;
-}
 
 const gettingStartedSteps = [
   {

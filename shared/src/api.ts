@@ -14,3 +14,16 @@ export type ApiError = {
 };
 
 export type ApiResponse<T> = ApiSuccess<T> | ApiError;
+
+/** GET /api/health */
+export interface HealthStatus {
+  status: "ok";
+  timestamp: string;
+}
+
+/** GET /api/stats */
+export interface WorkforceStats {
+  teams: number;
+  employees: number;
+  projects: number;
+}

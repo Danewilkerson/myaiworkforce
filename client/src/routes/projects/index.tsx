@@ -64,8 +64,8 @@ function ProjectsPage() {
     try {
       await updateProject.mutateAsync({ id: project.id, input: { status } });
       toast.success(status === "archived" ? "Project archived" : "Project restored");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to update project");
+    } catch {
+      // Handled by the global mutation error toast.
     }
   };
 
@@ -74,8 +74,8 @@ function ProjectsPage() {
     try {
       await deleteProject.mutateAsync(deletingProject.id);
       toast.success(`Project "${deletingProject.name}" deleted`);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to delete project");
+    } catch {
+      // Handled by the global mutation error toast.
     } finally {
       setDeletingProject(undefined);
     }

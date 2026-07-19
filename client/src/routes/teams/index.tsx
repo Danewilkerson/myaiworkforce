@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Bot, MoreHorizontal, Pencil, Plus, Trash2, Users } from "lucide-react";
-import type { Team } from "@workforce/shared";
+import type { Team, TeamWithCount } from "@workforce/shared";
 import { PageHeader } from "@/components/layout/page-header";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TeamFormDialog } from "@/features/teams/components/team-form-dialog";
-import { useDeleteTeam, useTeams, type TeamWithCount } from "@/features/teams/api";
+import { useDeleteTeam, useTeams } from "@/features/teams/api";
 
 export const Route = createFileRoute("/teams/")({
   component: TeamsPage,
@@ -50,8 +50,8 @@ function TeamsPage() {
     try {
       await deleteTeam.mutateAsync(deletingTeam.id);
       toast.success(`Team "${deletingTeam.name}" deleted`);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to delete team");
+    } catch {
+      // Handled by the global mutation error toast.
     } finally {
       setDeletingTeam(undefined);
     }

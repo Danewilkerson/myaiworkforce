@@ -69,8 +69,8 @@ function ProjectDetailPage() {
     try {
       await deleteTask.mutateAsync(deletingTask.id);
       toast.success("Task deleted");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to delete task");
+    } catch {
+      // Handled by the global mutation error toast.
     } finally {
       setDeletingTask(undefined);
     }
@@ -243,8 +243,8 @@ function TaskCard({
   const moveTo = async (status: TaskStatus) => {
     try {
       await updateTask.mutateAsync({ id: task.id, input: { status } });
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to move task");
+    } catch {
+      // Handled by the global mutation error toast.
     }
   };
 

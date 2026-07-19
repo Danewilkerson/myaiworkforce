@@ -21,6 +21,9 @@ interface OllamaChatResponse {
 
 const HEALTH_TIMEOUT_MS = 3_000;
 const REQUEST_TIMEOUT_MS = 120_000;
+// Streams are aborted only when Ollama goes silent, not on total duration —
+// long generations are fine as long as tokens keep arriving.
+const STREAM_IDLE_TIMEOUT_MS = 60_000;
 
 async function ollamaFetch<T>(
   path: string,
@@ -107,35 +110,77 @@ export class OllamaProvider implements ProviderAdapter {
     options: ChatOptions,
   ): AsyncIterable<string> {
     const baseUrl = getSettings().ollamaBaseUrl.replace(/\/$/, "");
-    const res = await fetch(`${baseUrl}/api/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: options.model,
-        messages,
-        stream: true,
-        options: { temperature: options.temperature },
-      }),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
-    if (!res.ok || !res.body) {
-      throw new AppError(502, "PROVIDER_ERROR", `Ollama returned ${res.status}`);
-    }
+    const controller = new AbortController();
+    let idle = false;
+    let idleTimer: NodeJS.Timeout | undefined;
+    const resetIdleTimer = () => {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        idle = true;
+        controller.abort();
+      }, STREAM_IDLE_TIMEOUT_MS);
+    };
 
-    const decoder = new TextDecoder();
-    let buffer = "";
-    for await (const chunk of res.body) {
-      buffer += decoder.decode(chunk as Uint8Array, { stream: true });
-      let newlineIndex: number;
-      while ((newlineIndex = buffer.indexOf("\n")) !== -1) {
-        const line = buffer.slice(0, newlineIndex).trim();
-        buffer = buffer.slice(newlineIndex + 1);
-        if (!line) continue;
-        const parsed = JSON.parse(line) as OllamaChatResponse;
-        const content = parsed.message?.content;
-        if (content) yield content;
-        if (parsed.done) return;
+    resetIdleTimer();
+    try {
+      let res: Response;
+      try {
+        res = await fetch(`${baseUrl}/api/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: options.model,
+            messages,
+            stream: true,
+            options: { temperature: options.temperature },
+          }),
+          signal: controller.signal,
+        });
+      } catch (cause) {
+        throw new AppError(
+          502,
+          "PROVIDER_UNREACHABLE",
+          `Could not reach Ollama at ${baseUrl}. Is it running?`,
+          { cause: cause instanceof Error ? cause.message : String(cause) },
+        );
       }
+      if (!res.ok || !res.body) {
+        throw new AppError(502, "PROVIDER_ERROR", `Ollama returned ${res.status}`);
+      }
+
+      const decoder = new TextDecoder();
+      let buffer = "";
+      for await (const chunk of res.body) {
+        resetIdleTimer();
+        buffer += decoder.decode(chunk as Uint8Array, { stream: true });
+        let newlineIndex: number;
+        while ((newlineIndex = buffer.indexOf("\n")) !== -1) {
+          const line = buffer.slice(0, newlineIndex).trim();
+          buffer = buffer.slice(newlineIndex + 1);
+          if (!line) continue;
+          let parsed: OllamaChatResponse;
+          try {
+            parsed = JSON.parse(line) as OllamaChatResponse;
+          } catch {
+            // Skip malformed lines rather than killing the whole stream.
+            continue;
+          }
+          const content = parsed.message?.content;
+          if (content) yield content;
+          if (parsed.done) return;
+        }
+      }
+    } catch (error) {
+      if (idle) {
+        throw new AppError(
+          504,
+          "PROVIDER_TIMEOUT",
+          `Ollama stream produced no output for ${STREAM_IDLE_TIMEOUT_MS / 1000}s`,
+        );
+      }
+      throw error;
+    } finally {
+      clearTimeout(idleTimer);
     }
   }
 

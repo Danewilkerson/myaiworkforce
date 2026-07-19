@@ -1,4 +1,3 @@
-import { toast } from "sonner";
 import { MoreHorizontal, Pencil, Thermometer, Trash2 } from "lucide-react";
 import { AI_PROVIDER_LABELS, type Employee } from "@workforce/shared";
 import { Badge } from "@/components/ui/badge";
@@ -37,8 +36,8 @@ export function EmployeeCard({
   const toggleEnabled = async (enabled: boolean) => {
     try {
       await updateEmployee.mutateAsync({ id: employee.id, input: { enabled } });
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to update");
+    } catch {
+      // Handled by the global mutation error toast.
     }
   };
 

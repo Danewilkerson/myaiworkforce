@@ -1,4 +1,3 @@
-import { toast } from "sonner";
 import { Bot, MessagesSquare, User } from "lucide-react";
 import {
   TASK_STATUSES,
@@ -43,8 +42,8 @@ export function TaskDetailSheet({
     if (!task) return;
     try {
       await updateTask.mutateAsync({ id: task.id, input: { status } });
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to update status");
+    } catch {
+      // Handled by the global mutation error toast.
     }
   };
 

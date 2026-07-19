@@ -1,11 +1,14 @@
 import { count, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
-import type { CreateTeamInput, Team, UpdateTeamInput } from "@workforce/shared";
+import type {
+  CreateTeamInput,
+  Team,
+  TeamWithCount,
+  UpdateTeamInput,
+} from "@workforce/shared";
 import { db } from "../db/index.js";
 import { employees, teams } from "../db/schema.js";
 import { AppError } from "../lib/errors.js";
-
-export type TeamWithCount = Team & { employeeCount: number };
 
 export function listTeams(): TeamWithCount[] {
   const rows = db

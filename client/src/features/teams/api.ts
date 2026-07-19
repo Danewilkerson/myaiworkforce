@@ -8,12 +8,11 @@ import type {
   CreateTeamInput,
   Employee,
   Team,
+  TeamWithCount,
   UpdateEmployeeInput,
   UpdateTeamInput,
 } from "@workforce/shared";
 import { api } from "@/lib/api-client";
-
-export type TeamWithCount = Team & { employeeCount: number };
 
 export const teamKeys = {
   all: ["teams"] as const,
